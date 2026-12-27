@@ -6,6 +6,8 @@ Solving [Advent Of Code](https://adventofcode.com/2023/)
 
 2025 => Rust
 
+2026 => Haskell
+
 # Usage
 
 Use the `makefile` in the problem subfolders.

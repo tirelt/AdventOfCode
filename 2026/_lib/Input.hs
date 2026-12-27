@@ -4,6 +4,7 @@ import System.IO
 import System.Environment (getArgs)
 import Control.Exception (throwIO)
 import Data.Maybe (listToMaybe)
+import Text.Read (readMaybe)
 
 readAllLines :: Handle -> IO [String]
 readAllLines handle = do 
@@ -20,3 +21,6 @@ getFileName = do
   args <- getArgs
   fileName <- maybe (throwIO (userError "Missing argument")) pure (listToMaybe args)
   return fileName
+
+parseLines :: [String] -> [Int]
+parseLines lines = [x | Just x <- readMaybe <$> lines ]

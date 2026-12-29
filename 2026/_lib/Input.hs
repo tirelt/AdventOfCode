@@ -23,4 +23,4 @@ getFileName = do
   return fileName
 
 parseLines :: [String] -> [Int]
-parseLines lines = [x | Just x <- readMaybe <$> lines ]
+parseLines lines' = [x | Just x <- readMaybe <$> lines' ]

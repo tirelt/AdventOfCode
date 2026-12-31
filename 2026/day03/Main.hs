@@ -25,7 +25,7 @@ main = do
   putStrLn $ "MapTree: " ++ show mapTrees
   putStrLn $ "byRow: " ++ show byRow
   putStrLn $ "byCol: " ++ show byCol
-  let res_1 = map (checkTree (byRow,byCol) mapTrees) trees
+  let res_1 = sum $ map (checkTree (byRow,byCol) mapTrees i_max) trees
   putStrLn $ "Part 1 = " ++ show res_1
   --putStrLn $ "Part 2 = " ++ show 0
 
@@ -34,13 +34,14 @@ getSizeInput lines' = (length lines',length firstLines)
   where 
     firstLines = fromMaybe (error "Empty first line") $ listToMaybe lines' 
 
-checkTree :: (MapC,MapC) -> UArray (Int, Int) Bool -> Coord -> Int 
-checkTree (byRow,byCol) mapTrees (i,j) = res
+checkTree :: (MapC,MapC) -> UArray (Int, Int) Bool -> Int -> Coord -> Int 
+checkTree (byRow,byCol) mapTrees i_max (i,j) = res
     where 
       filter' = drop 1 . dropWhile (not . (== (i,j))) 
       toCheckR = filter' $ fromMaybe (error "") $ HM.lookup i byRow
-      toCheckC = filter' $ fromMaybe (error "") $ HM.lookup j byCol
-      res = sum [ if mapTrees UA.! (m,l) then 1 else 0 | (_,l) <- toCheckR, (m,_) <- toCheckC]
+      --toCheckC = filter' $ fromMaybe (error "") $ HM.lookup j byCol
+      --res = sum [ if mapTrees UA.! (m,l) then 1 else 0 | (_,l) <- toCheckR, (m,_) <- toCheckC]
+      res = sum [ if i + offset < i_max && mapTrees UA.! (i+offset,j) && mapTrees UA.! (i+offset,l) then 1 else 0 | (_,l) <- toCheckR, let offset = l-j]
     
 insertTree :: Coord -> (MapC,MapC) -> (MapC,MapC)
 insertTree (i,j) (byRow,byCol) = (HM.insertWith (++) i [(i,j)] byRow, HM.insertWith (++) j [(i,j)] byCol)

@@ -5,6 +5,7 @@ import System.IO
 import qualified Data.Map.Strict as HM
 import Data.Maybe (fromMaybe,listToMaybe)
 import Data.Array.Unboxed as UA
+import Control.Monad (guard)
 
 type Coord = (Int,Int)
 type MapC = HM.Map Int [Coord]
@@ -17,41 +18,39 @@ main = do
       (i_max,j_max) = getSizeInput lines'
       initMapTrees = UA.listArray ((0, 0), (i_max - 1, j_max - 1)) (repeat False) :: UA.UArray (Int, Int) Bool
       mapTrees =  initMapTrees UA.// [ (coord, True) | coord <- trees ]
-      (byRow,byCol) = foldr (\c acc -> insertTree c acc) (HM.empty,HM.empty)  trees
-
-  putStrLn $ "Lines: " ++ show lines'
-  putStrLn $ "Trees: " ++ show trees
-  putStrLn $ "Max: " ++ show (i_max,j_max)
-  putStrLn $ "MapTree: " ++ show mapTrees
-  putStrLn $ "byRow: " ++ show byRow
-  putStrLn $ "byCol: " ++ show byCol
-  let res_1 = sum $ map (checkTree (byRow,byCol) mapTrees i_max) trees
+      byRow = foldr (\c acc -> insertTree c acc) HM.empty  trees
+      res_1 =  sum $ (length . findSquare_1 mapTrees byRow i_max) <$> trees
+      res_2 =  sum $ (length . findSquare_2 mapTrees byRow (i_max,j_max)) <$> trees
   putStrLn $ "Part 1 = " ++ show res_1
-  --putStrLn $ "Part 2 = " ++ show 0
+  putStrLn $ "Part 2 = " ++ show res_2
 
 getSizeInput :: [String] -> (Int,Int)
 getSizeInput lines' = (length lines',length firstLines)
   where 
     firstLines = fromMaybe (error "Empty first line") $ listToMaybe lines' 
 
-checkTree :: (MapC,MapC) -> UArray (Int, Int) Bool -> Int -> Coord -> Int 
-checkTree (byRow,byCol) mapTrees i_max (i,j) = res
-    where 
-      filter' = drop 1 . dropWhile (not . (== (i,j))) 
-      toCheckR = filter' $ fromMaybe (error "") $ HM.lookup i byRow
-      --toCheckC = filter' $ fromMaybe (error "") $ HM.lookup j byCol
-      --res = sum [ if mapTrees UA.! (m,l) then 1 else 0 | (_,l) <- toCheckR, (m,_) <- toCheckC]
-      res = sum [ if i + offset < i_max && mapTrees UA.! (i+offset,j) && mapTrees UA.! (i+offset,l) then 1 else 0 | (_,l) <- toCheckR, let offset = l-j]
+findSquare_1 :: UArray (Int, Int) Bool -> MapC -> Int -> Coord -> [()]
+findSquare_1 mapTrees byRow i_max (i,j) = do
+  let toCheckR = filter (\(_,l)-> l > j) $ fromMaybe [] $ HM.lookup i byRow
+  (_,l) <- toCheckR
+  let offset = l - j 
+  guard (i + offset < i_max && mapTrees UA.! (i+offset,j) && mapTrees UA.! (i+offset,l))
+  return ()
     
-insertTree :: Coord -> (MapC,MapC) -> (MapC,MapC)
-insertTree (i,j) (byRow,byCol) = (HM.insertWith (++) i [(i,j)] byRow, HM.insertWith (++) j [(i,j)] byCol)
+findSquare_2 :: UArray (Int, Int) Bool -> MapC -> Coord -> Coord -> [()]
+findSquare_2 mapTrees byRow (i_max,j_max) (i,j) = do
+  k <- [i..i_max-1]
+  let toCheckR = filter (\(_,l)-> l > j) $ fromMaybe [] $ HM.lookup k byRow
+  (m,n) <- toCheckR
+  let i_offset = m - i;j_offset = n - j
+      (o,p) = (m+j_offset,n-i_offset) 
+      (q,r) = (i+j_offset,j-i_offset)
+  guard (o >= 0 && o < i_max && p >= 0 && p < j_max && q >= 0 && q < i_max && r >= 0 && r < j_max)
+  guard (mapTrees UA.! (o,p) && mapTrees UA.! (q,r))
+  return ()
 
+insertTree :: Coord -> MapC-> MapC
+insertTree (i,j) byRow = HM.insertWith (++) i [(i,j)] byRow
 
 processLines :: [String] -> [Coord]
-processLines lines' =  concat $ snd <$> scanl (\(i,_) line -> (i + 1,processLine i 0 line [])) (0,[]) lines'
-
-processLine :: Int -> Int -> String -> [Coord] -> [Coord]
-processLine _ _ [] coords = reverse coords  -- no reverse it gets reversed again in insertTree
-processLine i j ('#' : rest) coords =  processLine i (j+1) rest ((i,j) : coords)
-processLine i j ('.' : rest) coords =  processLine i (j+1) rest coords
-processLine _ _ _ _ = error "Impossible case"
+processLines grid = [ (i, j) | (i, row) <- zip [0..] grid, (j, '#') <- zip [0..] row]

@@ -24,10 +24,9 @@ main = do
   putStrLn $ "Part 1 = " ++ show res_1
   putStrLn $ "Part 2 = " ++ show res_2
 
-getSizeInput :: [String] -> (Int,Int)
-getSizeInput lines' = (length lines',length firstLines)
-  where 
-    firstLines = fromMaybe (error "Empty first line") $ listToMaybe lines' 
+getSizeInput :: [String] -> (Int, Int)
+getSizeInput [] = error "Empty input"
+getSizeInput (firstLine : rest) = (1 + length rest, length firstLine)
 
 findSquare_1 :: UArray (Int, Int) Bool -> MapC -> Int -> Coord -> [()]
 findSquare_1 mapTrees byRow i_max (i,j) = do

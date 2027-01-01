@@ -15,19 +15,9 @@ main :: IO ()
 main = do
   fileName <- getFileName
   lines' <- withFile fileName ReadMode $ \handle -> readAllLines handle
-  putStrLn $ "Line: " ++ show lines'
-  putStrLn $ "findRepead: " ++ show (map findRepeat lines')
-  let line = "o??v???y"
-      start = take 1 line
-      toCheck = drop 1 $ chunksOf 1 line
-      chunk = "v"
-  putStrLn $ "start: " ++ show (start)
-  putStrLn $ "start: " ++ show (toCheck)
-  putStrLn $ "start: " ++ show (check start toCheck)
-  putStrLn $ show ( map (and . zipWith (\x y-> comp x y) start) toCheck)
-  putStrLn $ show (scanl (\s chunk -> fix s chunk) start toCheck)
+  let barcode = concat lines'
   let res_1 = sum $ map findRepeat lines'
-      res_2 = 0 
+      res_2 = findRepeat barcode
   putStrLn $ "Part 1 = " ++ show res_1
   putStrLn $ "Part 2 = " ++ show res_2
 

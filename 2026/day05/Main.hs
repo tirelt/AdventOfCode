@@ -17,9 +17,13 @@ main = do
       buttons_str = splitOn [' '] line 
       buttons = buttonMatch <$> buttons_str 
       res_1 = sum $ foldl' (\acc _ -> Set.union acc (Set.fromList (buttons <*> Set.toList acc))) (Set.fromList [0]) [1..3 :: Int]
+      res = scanl (\acc _ -> Set.toList . Set.fromList $ buttons <*> acc) [0] [1..3 :: Int]
       res_2 = 0
   putStrLn $ "Part 1 = " ++ show res_1
   putStrLn $ "Part 2 = " ++ show res_2
+
+computeRes_2 :: Int -> [Int] -> Int 
+computeRes_2 prev acc = 0
 
 buttonMatch :: String -> (Int -> Int)
 buttonMatch "[bksp]" = (`div` 10)

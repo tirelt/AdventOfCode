@@ -6,7 +6,9 @@ common shared
   default-language: GHC2021
   hs-source-dirs:   . _lib
   other-modules:    Input
-  ghc-options:      -Wall
+  ghc-options:
+      -Wall
+      -Wcompat
   build-depends:
       base
     , array

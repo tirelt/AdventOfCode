@@ -3,7 +3,7 @@ import Input (readAllLines,getFileName)
 import System.IO
 
 import qualified Data.Map.Strict as HM
-import Data.Maybe (fromMaybe,listToMaybe)
+import Data.Maybe (fromMaybe)
 import Data.Array.Unboxed as UA
 import Control.Monad (guard)
 

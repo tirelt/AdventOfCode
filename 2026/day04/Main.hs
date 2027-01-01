@@ -1,11 +1,8 @@
 module Main where
 
-import Input (readAllLines,getFileName,parseLines)
-import qualified Data.Map.Strict as HM
+import Input (readAllLines,getFileName)
 import System.IO
 
-import Data.List (sortOn)
-import Data.Ord (Down(..))
 import Data.List (find)
 import Data.Maybe (fromMaybe)
 import Data.List.Split (chunksOf)
@@ -21,13 +18,12 @@ main = do
   putStrLn $ "Part 1 = " ++ show res_1
   putStrLn $ "Part 2 = " ++ show res_2
 
-
 findRepeat :: String -> Int
 findRepeat line = res
   where
     testAll = map (testRepeatN line) [1..]
     zipTestAll = zip [1..] testAll
-    res =  fst $ fromMaybe (error "invariant must finish") $ find snd zipTestAll
+    res =  fst $ fromMaybe (error "invariant: worst case testRepeatN succeeds at (size line)") $ find snd zipTestAll
 
 testRepeatN :: String -> Int -> Bool
 testRepeatN line n = check start toCheck

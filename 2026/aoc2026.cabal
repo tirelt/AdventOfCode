@@ -1,0 +1,31 @@
+cabal-version: 3.0
+name:          aoc2026
+version:       0.1.0.0
+
+common shared
+  default-language: GHC2021
+  hs-source-dirs:   . _lib
+  other-modules:    Input
+  ghc-options:      -Wall
+  build-depends:
+      base
+    , array
+    , containers
+    , split
+
+executable day01
+  import:         shared
+  main-is:        day01/Main.hs
+
+executable day02
+  import:         shared
+  main-is:        day02/Main.hs
+
+executable day03
+  import:         shared
+  main-is:        day03/Main.hs
+
+executable day04
+  import:         shared
+  main-is:        day04/Main.hs
+

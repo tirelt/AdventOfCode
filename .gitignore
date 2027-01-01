@@ -4,6 +4,4 @@ target/
 
 Cargo.lock
 
-*.hi
-*.o
-Main
+dist-newstyle

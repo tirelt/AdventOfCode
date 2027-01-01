@@ -12,9 +12,8 @@ main :: IO ()
 main = do
   fileName <- getFileName
   lines' <- withFile fileName ReadMode $ \handle -> readAllLines handle
-  let barcode = concat lines'
   let res_1 = sum $ map findRepeat lines'
-      res_2 = findRepeat barcode
+      res_2 = findRepeat $ concat lines'
   putStrLn $ "Part 1 = " ++ show res_1
   putStrLn $ "Part 2 = " ++ show res_2
 

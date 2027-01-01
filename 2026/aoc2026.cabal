@@ -31,3 +31,6 @@ executable day04
   import:         shared
   main-is:        day04/Main.hs
 
+executable day05
+  import:         shared
+  main-is:        day05/Main.hs

@@ -48,3 +48,4 @@ replace a b curr = res
     curr_str = show curr
     new_str = map (\x -> if x == a then b else x) curr_str
     res = fromMaybe (error "impossible") (readMaybe new_str)
+

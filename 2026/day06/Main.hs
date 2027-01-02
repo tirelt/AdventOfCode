@@ -14,38 +14,25 @@ main :: IO ()
 main = do
   fileName <- getFileName
   lines' <- withFile fileName ReadMode $ \handle -> readAllLines handle
-  --putStrLn $ "Parse Line :" ++ show (lines' >>= parseLine)
   let idsMap = foldl' (\acc (k,conn) -> HM.insertWith Set.union k (Set.fromList conn) acc) HM.empty (lines' >>= parseLine)
       corners = fst <$> (filter (\(_,s) -> s == 2) $ map (\(k,s) -> (k,Set.size s)) $ HM.toList idsMap)
       res_1 = breathSearch idsMap (Set.fromList corners) corners
       target = 2026
       inputs = [(1,(47,30)),(2,(29,59)),(3,(56,35))]
-      cornerCoords = getCorners inputs
-      inputToCorner = distCorners cornerCoords inputs
-      distByCorner = transpose $ snd <$> inputToCorner 
+      cornerCoords = getCornerCoords inputs
+      distInputToCorner = getDistInputCorner cornerCoords inputs
+      distByCorner = transpose $ snd <$> distInputToCorner 
       contours = map (\(i,dists) -> 
         findContours idsMap (Set.fromList [i]) 0 (maximum dists) (HM.fromList [(0,Set.fromList [i])])
-        ) inputToCorner
+        ) distInputToCorner
       corners' = map (\dists -> foldl1 Set.intersection $ fromMaybe (error "nani") <$> zipWith HM.lookup dists contours) distByCorner
-      res = map (\x -> breathSearchDepth idsMap (Set.fromList [x]) [x] 0 target) (map (\x-> Set.toList x !! 0) corners')
-      a = foldl1 (Set.intersection) $ map (\((x,y),(d,_)) -> Set.fromList $ concat [[(x+z,y+(d-z)), (x-z,y+(d-z)), (x+z,y-(d-z)),(x-z,y-(d-z))] | z <- [0..d]] ) $ zip cornerCoords res
-      res_2 = foldl1 (\acc el -> Set.intersection acc el) (snd <$> res)
-
-      --connMap = foldl' (\acc (k,conn) -> HM.insertWith Set.union (Set.size conn) (Set.fromList [k]) acc) HM.empty (HM.toList idsMap) 
-  --putStrLn $ "Id Map: " ++ show idsMap
-  putStrLn $ "CornersCoord: " ++ show cornerCoords
-  putStrLn $ "InputToCorners: " ++ show inputToCorner
-  putStrLn $ "Corners': " ++ show distByCorner
-  --putStrLn $ "Dist corners: " ++ show dist
-  --putStrLn $ "Conn Map: " ++ show connMap
+      depthByCorner = map (\x -> breathSearchDepth idsMap (Set.fromList [x]) [x] 0 target) (map (\x-> Set.toList x !! 0) corners')
+      res_2 = foldl1 (Set.intersection) $ map (\((x,y),(d,_)) -> Set.fromList $ concat [[(x+z,y+(d-z)), (x-z,y+(d-z)), (x+z,y-(d-z)),(x-z,y-(d-z))] | z <- [0..d]] ) $ zip cornerCoords depthByCorner
   putStrLn $ "Part 1 = " ++ show res_1
-  putStrLn $ "Part 2 = " ++ show corners'
-  putStrLn $ "res = " ++ show res
   putStrLn $ "Part 2 = " ++ show res_2
-  putStrLn $ "Part 2 = " ++ show a
 
-getCorners :: [(Int,(Int,Int))] -> [(Int,Int)]
-getCorners l = do 
+getCornerCoords :: [(Int,(Int,Int))] -> [(Int,Int)]
+getCornerCoords l = do 
   fx <- [minimum,maximum]
   fy <- [minimum,maximum]
   return (fx xs, fy ys)
@@ -53,8 +40,8 @@ getCorners l = do
     xs = fst . snd <$> l
     ys = snd . snd <$> l
 
-distCorners :: [(Int,Int)] -> [(Int,(Int,Int))] -> [(Int,[Int])]
-distCorners corners inputs = do
+getDistInputCorner :: [(Int,Int)] -> [(Int,(Int,Int))] -> [(Int,[Int])]
+getDistInputCorner corners inputs = do
   (i,(x,y)) <- inputs
   return (i,map (\(k,l) -> abs (x-k) + abs (y-l)) corners)
 
